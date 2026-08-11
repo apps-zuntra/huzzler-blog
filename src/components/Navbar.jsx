@@ -42,8 +42,8 @@ function XIcon({ size = 24, className = "" }) {
 }
 
 const NAV_ITEMS = [
-  { name: "Blog", path: "/" },
-  
+  { name: "Home", url: "https://huzzler.io", isExternal: true },
+  { name: "Blog", path: "/", isExternal: false },
 ];
 
 export default function Navbar() {
@@ -51,19 +51,31 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const isActive = (path) => location.pathname === path;
+  const handleOpenMainSite = () => {
+    window.location.href = "https://huzzler.io";
+  };
 
-  const handleNavigate = (path) => {
-    navigate(path);
+  const handleNavigate = (item) => {
+    if (item.isExternal) {
+      window.location.href = item.url;
+    } else {
+      navigate(item.path);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     setIsMobileMenuOpen(false);
+  };
+
+  const isActive = (item) => {
+    if (item.isExternal) return false;
+    return location.pathname === item.path;
   };
 
   return (
     <header className="sticky top-0 z-[1000] bg-white border-b border-gray-200">
       <div className="w-full px-4 md:px-8 h-16 flex items-center justify-between">
-        {/* Logo */}
+        {/* Logo -> Redirects to huzzler.io */}
         <div
-          onClick={() => handleNavigate("/")}
+          onClick={handleOpenMainSite}
           className="flex items-center gap-3 cursor-pointer"
         >
           <img
@@ -80,12 +92,13 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-10">
           {NAV_ITEMS.map((item) => (
             <button
-              key={item.path}
-              onClick={() => handleNavigate(item.path)}
-              className={`text-base transition-colors cursor-pointer bg-transparent border-0 ${isActive(item.path)
+              key={item.name}
+              onClick={() => handleNavigate(item)}
+              className={`text-base transition-colors cursor-pointer bg-transparent border-0 ${
+                isActive(item)
                   ? "font-semibold text-[#6D4AFF]"
                   : "font-medium text-gray-600 hover:text-gray-900"
-                }`}
+              }`}
             >
               {item.name}
             </button>
@@ -130,12 +143,13 @@ export default function Navbar() {
           <div className="flex flex-col px-4 py-4 space-y-4">
             {NAV_ITEMS.map((item) => (
               <button
-                key={item.path}
-                onClick={() => handleNavigate(item.path)}
-                className={`text-left text-lg bg-transparent border-0 cursor-pointer ${isActive(item.path)
+                key={item.name}
+                onClick={() => handleNavigate(item)}
+                className={`text-left text-lg bg-transparent border-0 cursor-pointer ${
+                  isActive(item)
                     ? "font-semibold text-[#6D4AFF]"
                     : "font-medium text-gray-600"
-                  }`}
+                }`}
               >
                 {item.name}
               </button>

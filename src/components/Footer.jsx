@@ -66,13 +66,15 @@ export default function Footer() {
       navigate("/");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (item === "About Us" || item === "About") {
-      navigate("/about");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.open("https://huzzler.io/about", "_blank");
     } else if (item === "Help Center" || item === "FAQ") {
-      navigate("/faq");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.open("https://huzzler.io/faq", "_blank");
+    } else if (item === "Careers") {
+      window.open("https://huzzler.io/", "_blank");
+    } else if (item === "Contact") {
+      window.open("https://huzzler.io/", "_blank");
     } else {
-      window.open("https://huzzler.app/freelance-dashboard/browse-projects", "_blank");
+      window.open("https://huzzler.io/", "_blank");
     }
   };
 

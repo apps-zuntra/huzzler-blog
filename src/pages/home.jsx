@@ -25,16 +25,29 @@ const FIXED_CATEGORIES = [
   { name: "Remote Work", raw: "🌐 Remote Work" }
 ];
 
+const normalizeCategory = (cat) => {
+  if (!cat) return "";
+  return cat.replace(/^[^\w\s&]+/, '').trim();
+};
+
+const VALID_CAT_LOWER = FIXED_CATEGORIES.map(c => c.name.toLowerCase());
+
 export default function Home() {
   const [blogs, setBlogs] = useState([]);
+  const [allHuzzlerBlogs, setAllHuzzlerBlogs] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const [blogCount, setBlogCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [errorState, setErrorState] = useState(initError);
 
   useEffect(() => {
     fetchBlogs();
-  }, [selectedCategory]);
+  }, []);
+
+  useEffect(() => {
+    applyFilterAndSearch();
+  }, [selectedCategory, searchQuery, allHuzzlerBlogs]);
 
   async function fetchBlogs() {
     if (initError || !supabase) {
@@ -45,28 +58,60 @@ export default function Home() {
 
     setLoading(true);
     try {
-      let query = supabase
+      const { data, error } = await supabase
         .from('blogs')
-        .select('*', { count: 'exact' })
+        .select('*')
         .eq('status', 'published')
         .order('created_at', { ascending: false });
 
-      if (selectedCategory) {
-        query = query.eq('category', selectedCategory);
-      }
-
-      const { data, count, error } = await query;
-
       if (error) throw error;
 
-      setBlogs(data || []);
-      setBlogCount(count || 0);
+      // Filter and clean ONLY real Huzzler blogs
+      const cleaned = (data || []).map(b => {
+        let topic = b.topic || "";
+        let cat = b.category || "";
+        if (topic.includes("|||")) {
+          const parts = topic.split("|||");
+          topic = parts[0].trim();
+          if (!cat) cat = parts[1].trim();
+        }
+        const normCat = normalizeCategory(cat);
+        return {
+          ...b,
+          topic: topic || normCat || "Freelancing",
+          cleanCategory: normCat
+        };
+      }).filter(b => {
+        return b.cleanCategory && VALID_CAT_LOWER.includes(b.cleanCategory.toLowerCase());
+      });
+
+      setAllHuzzlerBlogs(cleaned);
     } catch (err) {
       console.error("Error fetching items:", err);
       setErrorState(err.message);
     } finally {
       setLoading(false);
     }
+  }
+
+  function applyFilterAndSearch() {
+    let result = allHuzzlerBlogs;
+
+    if (selectedCategory) {
+      result = result.filter(b => b.cleanCategory.toLowerCase() === selectedCategory.toLowerCase());
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(b =>
+        (b.title && b.title.toLowerCase().includes(q)) ||
+        (b.topic && b.topic.toLowerCase().includes(q)) ||
+        (b.cleanCategory && b.cleanCategory.toLowerCase().includes(q))
+      );
+    }
+
+    setBlogs(result);
+    setBlogCount(result.length);
   }
 
   return (
@@ -83,19 +128,37 @@ export default function Home() {
             </p>
 
             <div className="search-bar">
-              <input type="text" placeholder="Search articles, guides, trends..." />
-              <button className="search-btn">Search</button>
+              <input
+                type="text"
+                placeholder="Search articles, guides, trends..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <button
+                className="search-btn"
+                onClick={() => {
+                  const el = document.getElementById("blogs");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                Search
+              </button>
             </div>
 
             <div className="hero-tags">
-              <span className="tag active">AI</span>
-              <span className="tag">Freelancing</span>
-              <span className="tag">Remote Work</span>
-              <span className="tag">Startups</span>
-              <span className="tag">Hiring</span>
-              <span className="tag">Productivity</span>
-              <span className="tag">Design</span>
-              <span className="tag">Development</span>
+              {["Trends", "Freelancers", "Remote Work", "Clients", "Tools & Productivity", "Earnings & Finance"].map(tag => (
+                <span
+                  key={tag}
+                  className={`tag cursor-pointer ${selectedCategory === tag ? "active" : ""}`}
+                  onClick={() => {
+                    setSelectedCategory(selectedCategory === tag ? null : tag);
+                    const el = document.getElementById("blogs");
+                    if (el) el.scrollIntoView({ behavior: "smooth" });
+                  }}
+                >
+                  {tag}
+                </span>
+              ))}
             </div>
           </section>
 
@@ -193,7 +256,14 @@ export default function Home() {
             Join the platform built for modern freelancers, creators and businesses.
             Start discovering talent, managing work and growing smarter today.
           </p>
-          <a href="#" className="join-btn">Download Now</a>
+          <a
+            href="https://play.google.com/store/apps/details?id=com.huzzler.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="join-btn"
+          >
+            Download Now
+          </a>
         </div>
       </section>
     </div>

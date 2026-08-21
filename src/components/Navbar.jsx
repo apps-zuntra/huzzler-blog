@@ -88,41 +88,49 @@ export default function Navbar() {
 
         {/* Center Navigation - Desktop */}
         <nav className="hidden md:flex items-center gap-10">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.name}
-              onClick={() => handleNavigate(item)}
-              className={`text-base transition-colors cursor-pointer bg-transparent border-0 ${isActive(item)
-                ? "font-semibold text-[#6D4AFF]"
-                : "font-medium text-gray-600 hover:text-gray-900"
+          {NAV_ITEMS.map((item) =>
+            item.href ? (
+              <a
+                key={item.name}
+                href={item.href}
+                className="text-base transition-colors font-medium text-gray-600 hover:text-gray-900 no-underline cursor-pointer"
+              >
+                {item.name}
+              </a>
+            ) : (
+              <button
+                key={item.name}
+                onClick={() => handleNavigate(item)}
+                className={`text-base transition-colors cursor-pointer bg-transparent border-0 ${
+                  isActive(item)
+                    ? "font-semibold text-[#6D4AFF]"
+                    : "font-medium text-gray-600 hover:text-gray-900"
                 }`}
-            >
-              {item.name}
-            </button>
-          ))}
+              >
+                {item.name}
+              </button>
+            )
+          )}
         </nav>
 
         {/* Right Actions - Desktop */}
         <div className="hidden md:flex items-center gap-5">
-          <button
-            onClick={() => {
-              window.open("https://huzzler.app/", "_blank");
-            }}
-            className="text-base text-gray-900 font-medium hover:text-[#6D4AFF] transition-colors cursor-pointer bg-transparent border-0"
+          <a
+            href="https://huzzler.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-base text-gray-900 font-medium hover:text-[#6D4AFF] transition-colors cursor-pointer no-underline bg-transparent"
           >
             Login
-          </button>
-          <button
-            onClick={() => {
-              window.open(
-                "https://play.google.com/store/apps/details?id=com.huzzler.app",
-                "_blank"
-              );
-            }}
-            className="bg-[#6D4AFF] text-white px-6 py-3 rounded-xl font-semibold text-[15px] hover:bg-[#5b3be8] transition-colors cursor-pointer border-0"
+          </a>
+          <a
+            href="https://play.google.com/store/apps/details?id=com.huzzler.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#6D4AFF] text-white px-6 py-3 rounded-xl font-semibold text-[15px] hover:bg-[#5b3be8] transition-colors cursor-pointer no-underline inline-block"
           >
             Get Started →
-          </button>
+          </a>
         </div>
 
         {/* Mobile Menu Button */}
@@ -138,40 +146,49 @@ export default function Navbar() {
       {isMobileMenuOpen && (
         <div className="md:hidden absolute top-16 left-0 right-0 border-t border-gray-200 bg-white shadow-xl z-50">
           <div className="flex flex-col px-4 py-4 space-y-4">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.name}
-                onClick={() => handleNavigate(item)}
-                className={`text-left text-lg bg-transparent border-0 cursor-pointer ${isActive(item)
-                  ? "font-semibold text-[#6D4AFF]"
-                  : "font-medium text-gray-600"
+            {NAV_ITEMS.map((item) =>
+              item.href ? (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-left text-lg font-medium text-gray-600 no-underline cursor-pointer"
+                >
+                  {item.name}
+                </a>
+              ) : (
+                <button
+                  key={item.name}
+                  onClick={() => handleNavigate(item)}
+                  className={`text-left text-lg bg-transparent border-0 cursor-pointer ${
+                    isActive(item)
+                      ? "font-semibold text-[#6D4AFF]"
+                      : "font-medium text-gray-600"
                   }`}
-              >
-                {item.name}
-              </button>
-            ))}
+                >
+                  {item.name}
+                </button>
+              )
+            )}
             <div className="pt-4 flex flex-col gap-3 border-t border-gray-100">
-              <button
-                onClick={() => {
-                  window.open("https://huzzler.app/", "_blank");
-                  setIsMobileMenuOpen(false);
-                }}
-                className="text-left text-lg font-medium text-gray-900 bg-transparent border-0 cursor-pointer"
+              <a
+                href="https://huzzler.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-left text-lg font-medium text-gray-900 no-underline cursor-pointer"
               >
                 Login
-              </button>
-              <button
-                onClick={() => {
-                  window.open(
-                    "https://play.google.com/store/apps/details?id=com.huzzler.app",
-                    "_blank"
-                  );
-                  setIsMobileMenuOpen(false);
-                }}
-                className="bg-[#6D4AFF] text-white text-center py-3 rounded-xl font-semibold border-0 cursor-pointer"
+              </a>
+              <a
+                href="https://play.google.com/store/apps/details?id=com.huzzler.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="bg-[#6D4AFF] text-white text-center py-3 rounded-xl font-semibold no-underline cursor-pointer"
               >
                 Get Started →
-              </button>
+              </a>
             </div>
           </div>
         </div>

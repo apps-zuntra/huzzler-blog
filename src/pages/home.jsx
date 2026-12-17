@@ -13,24 +13,16 @@ const FALLBACK_IMAGES = [
 ];
 
 const FIXED_CATEGORIES = [
-  { name: "Trends", raw: "📈 Trends" },
-  { name: "Freelancers", raw: "💼 Freelancers" },
-  { name: "Clients", raw: "🤝 Clients" },
-  { name: "Started", raw: "🚀 Started" },
-  { name: "Earnings & Finance", raw: "💸 Earnings & Finance" },
-  { name: "Tools & Productivity", raw: "🛠️ Tools & Productivity" },
-  { name: "Marketing Yourself", raw: "📣 Marketing Yourself" },
-  { name: "Success Stories", raw: "⭐ Success Stories" },
-  { name: "Safety & Trust", raw: "🔐 Safety & Trust" },
-  { name: "Remote Work", raw: "🌐 Remote Work" }
+  { name: "FEATURES", raw: "⚡ Features" },
+  { name: "INDUSTRY INSIGHT", raw: "📈 Industry Insight" },
+  { name: "ARTICLES", raw: "📝 Articles" },
+  { name: "USE CASES", raw: "💼 Use Cases" }
 ];
 
 const normalizeCategory = (cat) => {
   if (!cat) return "";
   return cat.replace(/^[^\w\s&]+/, '').trim();
 };
-
-const VALID_CAT_LOWER = FIXED_CATEGORIES.map(c => c.name.toLowerCase());
 
 export default function Home() {
   const [blogs, setBlogs] = useState([]);
@@ -59,30 +51,20 @@ export default function Home() {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('blogs')
+        .from('zuntra_blogs')
         .select('*')
-        .eq('status', 'published')
+        .eq('published', true)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
 
-      // Filter and clean ONLY real Huzzler blogs
       const cleaned = (data || []).map(b => {
-        let topic = b.topic || "";
-        let cat = b.category || "";
-        if (topic.includes("|||")) {
-          const parts = topic.split("|||");
-          topic = parts[0].trim();
-          if (!cat) cat = parts[1].trim();
-        }
-        const normCat = normalizeCategory(cat);
+        const normCat = normalizeCategory(b.category || "");
         return {
           ...b,
-          topic: topic || normCat || "Freelancing",
+          topic: b.subtopics || b.tags || normCat || "General",
           cleanCategory: normCat
         };
-      }).filter(b => {
-        return b.cleanCategory && VALID_CAT_LOWER.includes(b.cleanCategory.toLowerCase());
       });
 
       setAllHuzzlerBlogs(cleaned);
@@ -105,7 +87,10 @@ export default function Home() {
       const q = searchQuery.toLowerCase().trim();
       result = result.filter(b =>
         (b.title && b.title.toLowerCase().includes(q)) ||
+        (b.subtitle && b.subtitle.toLowerCase().includes(q)) ||
         (b.topic && b.topic.toLowerCase().includes(q)) ||
+        (b.tags && b.tags.toLowerCase().includes(q)) ||
+        (b.author && b.author.toLowerCase().includes(q)) ||
         (b.cleanCategory && b.cleanCategory.toLowerCase().includes(q))
       );
     }
@@ -113,6 +98,14 @@ export default function Home() {
     setBlogs(result);
     setBlogCount(result.length);
   }
+
+  const featuredBlog = allHuzzlerBlogs.find(b => b.featured) || allHuzzlerBlogs[0] || null;
+  const featuredInitials = (featuredBlog?.author || "Huzzler Team")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0].toUpperCase())
+    .join("");
 
   return (
     <div>
@@ -146,44 +139,69 @@ export default function Home() {
             </div>
 
             <div className="hero-tags">
-              {["Trends", "Freelancers", "Remote Work", "Clients", "Tools & Productivity", "Earnings & Finance"].map(tag => (
+              {FIXED_CATEGORIES.map(cat => (
                 <span
-                  key={tag}
-                  className={`tag cursor-pointer ${selectedCategory === tag ? "active" : ""}`}
+                  key={cat.name}
+                  className={`tag cursor-pointer ${selectedCategory === cat.name ? "active" : ""}`}
                   onClick={() => {
-                    setSelectedCategory(selectedCategory === tag ? null : tag);
+                    setSelectedCategory(selectedCategory === cat.name ? null : cat.name);
                     const el = document.getElementById("blogs");
                     if (el) el.scrollIntoView({ behavior: "smooth" });
                   }}
                 >
-                  {tag}
+                  {cat.name}
                 </span>
               ))}
             </div>
           </section>
 
           <section className="hero-dashboard">
-            <div className="hero-featured-card">
-              <div className="featured-img">
-                <h3>AI Hiring 2026</h3>
-                <p>The definitive guide</p>
-              </div>
-              <div className="featured-info">
-                <span className="tag-sm">AI & Freelancing</span>
-                <h4>How AI Is Transforming Freelance Hiring in 2026</h4>
-                <div className="author-meta">
-                  <div className="author-avatar">SJ</div>
-                  <div>
-                    <p className="author-name">Sarah Johnson</p>
-                    <p className="author-role">Senior Editor · Huzzler</p>
+            {featuredBlog ? (
+              <Link to={`/blog/${featuredBlog.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                <div className="hero-featured-card">
+                  <div className="featured-img">
+                    <h3>{featuredBlog.cleanCategory || "Featured"}</h3>
+                    <p>{featuredBlog.subtitle || "Featured Article"}</p>
+                  </div>
+                  <div className="featured-info">
+                    <span className="tag-sm">{featuredBlog.cleanCategory || "Featured"}</span>
+                    <h4>{featuredBlog.title}</h4>
+                    <div className="author-meta">
+                      <div className="author-avatar">{featuredInitials || "HZ"}</div>
+                      <div>
+                        <p className="author-name">{featuredBlog.author || "Huzzler Team"}</p>
+                        <p className="author-role">{featuredBlog.date || "Huzzler Editorial"}</p>
+                      </div>
+                    </div>
+                    <div className="post-stats">
+                      <span>🖊 {featuredBlog.time || "5 min read"}</span>
+                    </div>
                   </div>
                 </div>
-                <div className="post-stats">
-                  <span>🖊 8 min read</span>
-                  <span>👁 12.5K views</span>
+              </Link>
+            ) : (
+              <div className="hero-featured-card">
+                <div className="featured-img">
+                  <h3>AI Hiring 2026</h3>
+                  <p>The definitive guide</p>
+                </div>
+                <div className="featured-info">
+                  <span className="tag-sm">AI & Freelancing</span>
+                  <h4>How AI Is Transforming Freelance Hiring in 2026</h4>
+                  <div className="author-meta">
+                    <div className="author-avatar">SJ</div>
+                    <div>
+                      <p className="author-name">Sarah Johnson</p>
+                      <p className="author-role">Senior Editor · Huzzler</p>
+                    </div>
+                  </div>
+                  <div className="post-stats">
+                    <span>🖊 8 min read</span>
+                    <span>👁 12.5K views</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </section>
         </main>
       </div>

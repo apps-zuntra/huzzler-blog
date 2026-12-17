@@ -72,11 +72,14 @@ export default function BlogDetails() {
       }
 
       try {
-        const { data, error } = await supabase
-          .from('blogs')
-          .select('*')
-          .eq('id', id)
-          .single();
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+        const query = supabase
+          .from('zuntra_blogs')
+          .select('*');
+
+        const { data, error } = isUuid
+          ? await query.eq('id', id).single()
+          : await query.eq('slug', id).single();
 
         if (error || !data) throw error || new Error("Blog element not encountered");
 
@@ -204,16 +207,23 @@ export default function BlogDetails() {
             <div className="blog-badge-light">{displayBadge}</div>
           </div>
           <h1 className="blog-title-light">{blog.title}</h1>
+          {blog.subtitle && (
+            <p style={{ color: '#cbd5e1', fontSize: '1.05rem', marginBottom: '20px', lineHeight: 1.6 }}>
+              {blog.subtitle}
+            </p>
+          )}
 
           <div className="author-meta" style={{ marginBottom: '30px', color: '#cbd5e1' }}>
-            <div className="author-avatar" style={{ background: '#3b82f6', color: 'white' }}>SJ</div>
+            <div className="author-avatar" style={{ background: blog.color || '#3b82f6', color: 'white' }}>
+              {(blog.author || 'Huzzler Team').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'HZ'}
+            </div>
             <div>
-              <p className="author-name" style={{ color: 'white' }}>Sarah Johnson</p>
-              <p className="author-role" style={{ color: '#94a3b8' }}>Senior Editor</p>
+              <p className="author-name" style={{ color: 'white' }}>{blog.author || 'Huzzler Team'}</p>
+              <p className="author-role" style={{ color: '#94a3b8' }}>Editorial</p>
             </div>
             <div className="post-stats" style={{ marginLeft: 'auto', gap: '15px' }}>
-              <span>📅 {parsedDateString}</span>
-              <span>⏱️ 5 min read</span>
+              <span>📅 {blog.date || parsedDateString}</span>
+              <span>⏱️ {blog.time || '5 min read'}</span>
             </div>
           </div>
 

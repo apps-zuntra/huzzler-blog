@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-// Safe SVG Icons for Menu and Close
 function MenuIcon({ size = 24, className = "" }) {
   return (
     <svg
@@ -101,11 +100,10 @@ export default function Navbar() {
               <button
                 key={item.name}
                 onClick={() => handleNavigate(item)}
-                className={`text-base transition-colors cursor-pointer bg-transparent border-0 ${
-                  isActive(item)
+                className={`text-base transition-colors cursor-pointer bg-transparent border-0 ${isActive(item)
                     ? "font-semibold text-[#6D4AFF]"
                     : "font-medium text-gray-600 hover:text-gray-900"
-                }`}
+                  }`}
               >
                 {item.name}
               </button>
@@ -160,11 +158,10 @@ export default function Navbar() {
                 <button
                   key={item.name}
                   onClick={() => handleNavigate(item)}
-                  className={`text-left text-lg bg-transparent border-0 cursor-pointer ${
-                    isActive(item)
+                  className={`text-left text-lg bg-transparent border-0 cursor-pointer ${isActive(item)
                       ? "font-semibold text-[#6D4AFF]"
                       : "font-medium text-gray-600"
-                  }`}
+                    }`}
                 >
                   {item.name}
                 </button>
